@@ -1,0 +1,289 @@
+{
+  "root_group": {
+    "groups": [],
+    "checks": [
+      {
+        "name": "search 200",
+        "path": "::search 200",
+        "id": "f1430541508c538fdf29bbd85cfe5de5",
+        "passes": 24330,
+        "fails": 0
+      }
+    ],
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 120572.80253
+  },
+  "metrics": {
+    "http_req_tls_handshaking": {
+      "contains": "time",
+      "values": {
+        "med": 0,
+        "max": 136.675546,
+        "p(90)": 0,
+        "p(95)": 0,
+        "avg": 0.16626609487471056,
+        "min": 0
+      },
+      "type": "trend"
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 177.462316,
+        "avg": 135.73421565913682,
+        "min": 116.800536,
+        "med": 130.402829,
+        "max": 1043.320539,
+        "p(90)": 162.436574
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 130.402829,
+        "max": 1043.320539,
+        "p(90)": 162.436574,
+        "p(95)": 177.462316,
+        "avg": 135.73421565913682,
+        "min": 116.800536
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0,
+        "avg": 0.1601163330410598,
+        "min": 0,
+        "med": 0,
+        "max": 135.9706,
+        "p(90)": 0
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 4,
+        "min": 3,
+        "max": 100
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 100,
+        "min": 100,
+        "max": 100
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 54.247039,
+        "p(90)": 0.036649,
+        "p(95)": 0.7205615,
+        "avg": 0.1379090079187831,
+        "min": 0.004689,
+        "med": 0.010159
+      }
+    },
+    "http_req_receiving": {
+      "values": {
+        "max": 57.168913,
+        "p(90)": 0.081893,
+        "p(95)": 0.1444335,
+        "avg": 0.13262246512583642,
+        "min": 0.019897,
+        "med": 0.044052
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 378747957,
+        "rate": 3141238.729237987
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 412.141782980973,
+        "min": 367.683469,
+        "med": 400.8064605,
+        "max": 1451.474266,
+        "p(90)": 456.11028,
+        "p(95)": 480.1872717
+      }
+    },
+    "search_ms": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 152.9867781,
+        "p(95)": 166.6915182,
+        "avg": 130.24312109206804,
+        "min": 116.800536,
+        "med": 122.819704,
+        "max": 888.67362
+      }
+    },
+    "caption_ms": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 146.35482296551567,
+        "min": 126.114751,
+        "med": 137.097085,
+        "max": 1043.320539,
+        "p(90)": 175.8662116,
+        "p(95)": 189.24425655
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 24330,
+        "fails": 0
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "fails": 72991,
+        "rate": 0,
+        "passes": 0
+      },
+      "thresholds": {
+        "rate<0.05": {
+          "ok": true
+        }
+      }
+    },
+    "feed_ms": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 130.60384617944987,
+        "min": 117.097134,
+        "med": 123.3992155,
+        "max": 939.162298,
+        "p(90)": 153.27271100000002,
+        "p(95)": 167.11593944999998
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 24330,
+        "rate": 201.78680008658168
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "rate": 98778.97627067787,
+        "count": 11910058
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0.003396,
+        "max": 259.250021,
+        "p(90)": 0.004789,
+        "p(95)": 0.005841,
+        "avg": 0.33141114474386507,
+        "min": 0.001513
+      }
+    },
+    "http_req_waiting": {
+      "values": {
+        "p(90)": 162.136579,
+        "p(95)": 177.1298595,
+        "avg": 135.46368418609129,
+        "min": 116.536893,
+        "med": 130.135967,
+        "max": 1043.242624
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 72991,
+        "rate": 605.3686940040972
+      }
+    }
+  },
+  "setup_data": {
+    "clips": [
+      {
+        "creatorId": "nasa",
+        "id": "What is a Black Hole"
+      },
+      {
+        "creatorId": "nasa",
+        "id": "How Can I See the Northern Lights"
+      },
+      {
+        "creatorId": "nasa",
+        "id": "KSC-20240605-MH-RKL01-0001-Rocket_Lab_PREFIRE_and_Ice_Launch_1080p-M6988"
+      },
+      {
+        "creatorId": "nasa",
+        "id": "JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River"
+      },
+      {
+        "creatorId": "nasa",
+        "id": "JPL-20210222-M2020f-0002-NASA’S Perseverance Rover’s First 360 View of Mars"
+      },
+      {
+        "creatorId": "nasa",
+        "id": "JPL-20210222-M2020f-0001-Perseverance Rover’s Descent and Touchdown on Mars"
+      },
+      {
+        "id": "GSFC_20200302_M13568_OIRISRExBH",
+        "creatorId": "nasa"
+      },
+      {
+        "creatorId": "nasa",
+        "id": "GSFC_20181002_SMBH_m13043_Simulation"
+      }
+    ]
+  }
+}
