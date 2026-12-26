@@ -158,3 +158,13 @@ app.http("search", {
     return jsonReply(200, { term: searchTerm, videos: await withVideoLinks(resources) });
   }
 });
+
+app.http("me", {
+  methods: ["GET"],
+  authLevel: "anonymous",
+  route: "api/me",
+  handler: async (request) => {
+    const user = readSignedInUser(request.headers);
+    return jsonReply(200, user ? { signedIn: true, userName: user.userName } : { signedIn: false });
+  }
+});

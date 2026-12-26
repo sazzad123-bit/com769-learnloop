@@ -28,20 +28,19 @@ function escapeHtml(text) {
   return holder.innerHTML;
 }
 
-// /.auth/me is part of the built-in sign in, an empty list means signed out
+// asks our own api who is signed in, it reads the headers built-in auth adds to every request
+// (/.auth/me needs the token store, which is lost when Flex starts a fresh instance)
 async function loadSignedInUser() {
   try {
-    const authInfo = await fetch("/.auth/me").then((response) => response.json());
-    const principal = Array.isArray(authInfo) ? authInfo[0] : null;
-    if (principal) {
-      const loginClaim = (principal.user_claims || []).find((claim) => claim.typ === "urn:github:login");
-      signedInUser = { userName: loginClaim ? loginClaim.val : principal.user_id };
+    const me = await fetch("/api/me").then((response) => response.json());
+    if (me.signedIn) {
+      signedInUser = { userName: me.userName };
       const signInLink = document.getElementById("signInLink");
       signInLink.textContent = `Sign out ${signedInUser.userName}`;
       signInLink.href = "/.auth/logout?post_logout_redirect_uri=/";
     }
   } catch {
-    // running locally there is no /.auth, so stay signed out
+    // running locally there is no auth, so stay signed out
   }
 }
 

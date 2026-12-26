@@ -33,7 +33,7 @@ const cachedLanguages = ["en", "bn", "es"];
 
 export function setup() {
   const feed = http.get(`${baseUrl}/api/feed`).json();
-  const readyClips = feed.items.filter((item) => item.status === "ready" && item.captionLanguages && item.captionLanguages.length);
+  const readyClips = feed.videos.filter((item) => item.status === "ready" && item.captionLanguages && item.captionLanguages.length);
   return { clips: readyClips.map((item) => ({ id: item.id, creatorId: item.creatorId })) };
 }
 
