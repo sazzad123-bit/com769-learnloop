@@ -24,9 +24,10 @@ function pickPublicFile(requestedPath) {
 app.http("pages", {
   methods: ["GET"],
   authLevel: "anonymous",
-  route: "{*pagePath}",
+  // one path segment only, so api routes never fall through to here
+  route: "{fileName?}",
   handler: async (request) => {
-    const fileName = pickPublicFile(request.params.pagePath);
+    const fileName = pickPublicFile(request.params.fileName);
     try {
       const fileBody = await readFile(path.join(publicFolder, fileName));
       return {
