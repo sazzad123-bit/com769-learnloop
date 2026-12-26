@@ -52,6 +52,8 @@ function addCaptionTrack(videoElement, videoItem) {
   videoElement.querySelectorAll("track").forEach((track) => track.remove());
   const language = languagePicker.value;
   if (language === "off" || videoItem.status !== "ready") return;
+  // clips with no speech and no NASA subtitles have nothing to show
+  if (!videoItem.captionLanguages || videoItem.captionLanguages.length === 0) return;
   const track = document.createElement("track");
   track.kind = "captions";
   track.srclang = language;

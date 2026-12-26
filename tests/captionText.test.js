@@ -1,4 +1,4 @@
-import { formatVttTime, buildVtt, srtToVtt, captionsToPlainText, wordErrorRate, isSpeechThrottled } from "../worker/src/lib/captionText.js";
+import { formatVttTime, buildVtt, srtToVtt, captionsToPlainText, wordErrorRate, isSpeechThrottled, pickCaptionSource } from "../worker/src/lib/captionText.js";
 
 test("throttling from the free speech tier is spotted so the job can be retried", () => {
   expect(isSpeechThrottled(new Error("The number of parallel requests exceeded the number of allowed concurrent transcriptions."))).toBe(true);
@@ -40,4 +40,10 @@ describe("word error rate", () => {
     const plain = captionsToPlainText("WEBVTT\n\n1\n00:00:00.000 --> 00:00:01.000\nHello <b>there</b>\n");
     expect(plain).toBe("Hello there");
   });
+});
+
+test("empty speech result falls back to NASA subtitles, or to no captions", () => {
+  expect(pickCaptionSource(12, true)).toBe("speech");
+  expect(pickCaptionSource(0, true)).toBe("nasa-srt");
+  expect(pickCaptionSource(0, false)).toBe("none");
 });

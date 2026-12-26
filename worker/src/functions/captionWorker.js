@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { buildVtt, captionsToPlainText, srtToVtt, isSpeechThrottled } from "../lib/captionText.js";
+import { buildVtt, captionsToPlainText, srtToVtt, isSpeechThrottled, pickCaptionSource } from "../lib/captionText.js";
 
 const runCommand = promisify(execFile);
 // has to match maxDequeueCount in host.json
@@ -35,11 +35,15 @@ async function recogniseSpeech(audioFile) {
   const audioConfig = sdk.AudioConfig.fromWavFileInput(await readFile(audioFile));
   const recogniser = new sdk.SpeechRecognizer(speechConfig, audioConfig);
   const phrases = [];
+  phrases.noMatchCount = 0;
 
   return new Promise((resolve, reject) => {
     recogniser.recognized = (_sender, event) => {
-      if (event.result.reason === sdk.ResultReason.RecognizedSpeech) {
+      if (event.result.reason === sdk.ResultReason.RecognizedSpeech && event.result.text) {
         phrases.push({ text: event.result.text, offset: event.result.offset, duration: event.result.duration });
+      } else if (event.result.reason === sdk.ResultReason.NoMatch) {
+        // counted for the logs, helps tell music only clips from audio problems
+        phrases.noMatchCount += 1;
       }
     };
     recogniser.canceled = (_sender, event) => {
@@ -78,7 +82,13 @@ app.storageQueue("captionWorker", {
       let vttText;
       try {
         const audioFile = await extractAudio(videoFile, workFolder);
-        vttText = buildVtt(await recogniseSpeech(audioFile));
+        const phrases = await recogniseSpeech(audioFile);
+        captionSource = pickCaptionSource(phrases.length, Boolean(captionJob.srtBlob));
+        if (captionSource === "speech") vttText = buildVtt(phrases);
+        else if (captionSource === "nasa-srt") vttText = await nasaCaptionsIfAny(captionJob);
+        if (captionSource !== "speech") {
+          context.warn(`speech found no words in ${captionJob.videoId} (${phrases.noMatchCount} no-match results), source ${captionSource}`);
+        }
       } catch (speechError) {
         // throttled is not a real failure, the queue hands the job back later
         if (isSpeechThrottled(speechError)) throw speechError;
@@ -88,15 +98,18 @@ app.storageQueue("captionWorker", {
         context.warn(`speech failed for ${captionJob.videoId}, used NASA captions: ${speechError.message}`);
       }
 
-      const captionBlob = `captions/${captionJob.videoId}.en.vtt`;
-      await mediaBlobs.getBlockBlobClient(captionBlob).upload(vttText, Buffer.byteLength(vttText), {
-        blobHTTPHeaders: { blobContentType: "text/vtt; charset=utf-8" }
-      });
+      // no captions at all: the clip still plays, it just has no track
+      if (vttText) {
+        const captionBlob = `captions/${captionJob.videoId}.en.vtt`;
+        await mediaBlobs.getBlockBlobClient(captionBlob).upload(vttText, Buffer.byteLength(vttText), {
+          blobHTTPHeaders: { blobContentType: "text/vtt; charset=utf-8" }
+        });
+      }
 
-      const transcriptText = captionsToPlainText(vttText);
+      const transcriptText = vttText ? captionsToPlainText(vttText) : "";
       await videoItem.patch([
         { op: "set", path: "/status", value: "ready" },
-        { op: "set", path: "/captionLanguages", value: ["en"] },
+        { op: "set", path: "/captionLanguages", value: vttText ? ["en"] : [] },
         { op: "set", path: "/transcriptText", value: transcriptText.slice(0, 20000) },
         { op: "set", path: "/transcriptLower", value: transcriptText.toLowerCase().slice(0, 20000) },
         { op: "set", path: "/captionSource", value: captionSource },

@@ -59,6 +59,15 @@ export function captionsToPlainText(captionText) {
     .trim();
 }
 
+/**
+ * Picks where a clip's captions come from once speech recognition has run.
+ */
+export function pickCaptionSource(phraseCount, hasNasaSrt) {
+  if (phraseCount > 0) return "speech";
+  // music only clips, or speech the service could not pick out
+  return hasNasaSrt ? "nasa-srt" : "none";
+}
+
 // F0 speech allows one recognition at a time, extra parallel calls get refused
 export function isSpeechThrottled(error) {
   return /parallel requests|too many requests|429/i.test(String(error?.message || error));
