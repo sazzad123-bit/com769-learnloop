@@ -62,7 +62,10 @@ async function recogniseSpeech(audioFile) {
 // fallback rung 2: NASA seed clips already have srt captions
 async function nasaCaptionsIfAny(captionJob) {
   if (!captionJob.srtBlob) return null;
-  const download = await mediaBlobs.getBlockBlobClient(captionJob.srtBlob).downloadToBuffer();
+  const srtClient = mediaBlobs.getBlockBlobClient(captionJob.srtBlob);
+  // a job can name an srt that was never uploaded, treat that as no srt
+  if (!(await srtClient.exists())) return null;
+  const download = await srtClient.downloadToBuffer();
   return srtToVtt(download.toString("utf8"));
 }
 
@@ -86,6 +89,7 @@ app.storageQueue("captionWorker", {
         captionSource = pickCaptionSource(phrases.length, Boolean(captionJob.srtBlob));
         if (captionSource === "speech") vttText = buildVtt(phrases);
         else if (captionSource === "nasa-srt") vttText = await nasaCaptionsIfAny(captionJob);
+        if (!vttText) captionSource = "none";
         if (captionSource !== "speech") {
           context.warn(`speech found no words in ${captionJob.videoId} (${phrases.noMatchCount} no-match results), source ${captionSource}`);
         }
