@@ -1,0 +1,15 @@
+{
+  "name": "learnloop-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/functions/*.js",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@azure/cosmos": "^4.1.1",
+    "@azure/functions": "^4.6.0",
+    "@azure/storage-blob": "^12.26.0",
+    "ffmpeg-static": "^5.2.0",
+    "microsoft-cognitiveservices-speech-sdk": "^1.41.0"
+  }
+}

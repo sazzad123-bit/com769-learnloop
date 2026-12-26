@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LearnLoop: short science explainers</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topBar">
+    <a class="brand" href="/">LearnLoop</a>
+    <form id="searchForm" class="searchForm" role="search">
+      <input id="searchInput" type="search" placeholder="Search spoken words, e.g. black hole" aria-label="Search inside clips">
+    </form>
+    <div class="topActions">
+      <label class="languageLabel">Captions
+        <select id="languagePicker" aria-label="Caption language">
+          <option value="off">Off</option>
+          <option value="en" selected>English</option>
+          <option value="bn">Bangla</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="ar">Arabic</option>
+        </select>
+      </label>
+      <button id="uploadOpen" class="pillButton" type="button">Upload</button>
+      <a id="signInLink" class="pillButton" href="/.auth/login/github?post_login_redirect_uri=/">Sign in with GitHub</a>
+    </div>
+  </header>
+
+  <main id="feed" class="feed" aria-live="polite"></main>
+  <p id="feedStatus" class="feedStatus">Loading clips...</p>
+
+  <dialog id="uploadDialog" class="panel">
+    <form id="uploadForm" method="dialog">
+      <h2>Upload a short explainer</h2>
+      <label>Video file (mp4, webm or mov, up to 60 MB)
+        <input id="uploadFile" type="file" accept="video/mp4,video/webm,video/quicktime" required>
+      </label>
+      <label>Title <input id="uploadTitle" maxlength="120" required></label>
+      <label>Topic <input id="uploadTopic" placeholder="space, physics, biology"></label>
+      <label>Description <textarea id="uploadDescription" rows="3" maxlength="500"></textarea></label>
+      <progress id="uploadProgress" max="100" value="0" hidden></progress>
+      <p id="uploadMessage" class="smallNote"></p>
+      <div class="dialogButtons">
+        <button value="cancel" formnovalidate type="submit" class="pillButton ghost">Close</button>
+        <button id="uploadSubmit" type="button" class="pillButton">Upload</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="commentDialog" class="panel">
+    <h2 id="commentTitle">Comments</h2>
+    <ul id="commentList" class="commentList"></ul>
+    <form id="commentForm" class="commentForm">
+      <input id="commentInput" maxlength="500" placeholder="Add a comment" required>
+      <button class="pillButton" type="submit">Post</button>
+    </form>
+    <button id="commentClose" class="pillButton ghost" type="button">Close</button>
+  </dialog>
+
+  <footer class="credit">Clips from the NASA Image and Video Library. NASA does not endorse LearnLoop.</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
