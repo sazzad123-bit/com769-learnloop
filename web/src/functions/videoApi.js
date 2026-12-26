@@ -17,9 +17,14 @@ import {
   normaliseSearchTerm,
   readSignedInUser
 } from "../lib/videoRules.js";
+import { createTimedCache } from "../lib/memoryCache.js";
 
 // only the fields the feed needs, a smaller projection costs fewer RUs
 const feedFields = "c.id, c.creatorId, c.creatorName, c.title, c.description, c.topic, c.blobName, c.status, c.likeCount, c.commentCount, c.captionLanguages, c.createdAt";
+
+// 15 s is short enough that new clips and like counts show up quickly,
+// long enough to stop a burst from hitting the 1000 RU/s free tier ceiling
+const queryCache = createTimedCache({ ttlMs: 15000 });
 
 function jsonReply(status, body) {
   return { status, jsonBody: body };
@@ -39,11 +44,16 @@ app.http("feed", {
   handler: async (request) => {
     const pageSize = clampPageSize(request.query.get("pageSize"));
     const continuationToken = request.query.get("next") || undefined;
-    const feedQuery = videosContainer.items.query(
-      `SELECT ${feedFields} FROM c WHERE c.status IN ("ready", "processing") ORDER BY c.createdAt DESC`,
-      { maxItemCount: pageSize, continuationToken }
-    );
-    const { resources, continuationToken: nextToken } = await feedQuery.fetchNext();
+    const cacheKey = `feed:${pageSize}:${continuationToken || "first"}`;
+    const { resources, nextToken } = await queryCache.getOrLoad(cacheKey, async () => {
+      const feedQuery = videosContainer.items.query(
+        `SELECT ${feedFields} FROM c WHERE c.status IN ("ready", "processing") ORDER BY c.createdAt DESC`,
+        { maxItemCount: pageSize, continuationToken }
+      );
+      const page = await feedQuery.fetchNext();
+      return { resources: page.resources, nextToken: page.continuationToken };
+    });
+    // read links are made fresh each time, only the Cosmos result is cached
     return jsonReply(200, { videos: await withVideoLinks(resources), next: nextToken || null });
   }
 });
@@ -149,12 +159,16 @@ app.http("search", {
     const searchTerm = normaliseSearchTerm(request.query.get("q"));
     if (searchTerm.length < 2) return jsonReply(400, { error: "search needs at least 2 characters" });
     // transcriptLower is written by the caption worker, so CONTAINS needs no lower() per row
-    const { resources } = await videosContainer.items
-      .query({
-        query: `SELECT TOP 20 ${feedFields} FROM c WHERE c.status = "ready" AND (CONTAINS(c.transcriptLower, @term) OR CONTAINS(LOWER(c.title), @term))`,
-        parameters: [{ name: "@term", value: searchTerm }]
-      })
-      .fetchAll();
+    // search is a cross partition CONTAINS query, the most expensive read in the app
+    const resources = await queryCache.getOrLoad(`search:${searchTerm}`, async () => {
+      const { resources: found } = await videosContainer.items
+        .query({
+          query: `SELECT TOP 20 ${feedFields} FROM c WHERE c.status = "ready" AND (CONTAINS(c.transcriptLower, @term) OR CONTAINS(LOWER(c.title), @term))`,
+          parameters: [{ name: "@term", value: searchTerm }]
+        })
+        .fetchAll();
+      return found;
+    });
     return jsonReply(200, { term: searchTerm, videos: await withVideoLinks(resources) });
   }
 });
