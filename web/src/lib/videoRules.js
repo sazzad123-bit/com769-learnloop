@@ -80,5 +80,21 @@ export function readSignedInUser(headers) {
   if (!userId) return null;
   // ids go into blob paths, so anything odd gets stripped out
   const safeId = userId.replace(/[^a-zA-Z0-9-]/g, "");
-  return { userId: safeId, userName: headers.get("x-ms-client-principal-name") || "creator" };
+  const userName = githubLoginFromPrincipal(headers.get("x-ms-client-principal")) || headers.get("x-ms-client-principal-name") || "creator";
+  return { userId: safeId, userName };
+}
+
+/**
+ * Pulls the GitHub login out of the base64 x-ms-client-principal header, or null.
+ */
+export function githubLoginFromPrincipal(encodedPrincipal) {
+  if (!encodedPrincipal) return null;
+  try {
+    const principal = JSON.parse(Buffer.from(encodedPrincipal, "base64").toString("utf8"));
+    // github sign in has no name claim, the login is under its own claim type
+    const loginClaim = (principal.claims || []).find((claim) => claim.typ === "urn:github:login");
+    return loginClaim ? loginClaim.val : null;
+  } catch {
+    return null;
+  }
 }

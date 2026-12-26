@@ -5,7 +5,8 @@ import {
   validateComment,
   clampPageSize,
   normaliseSearchTerm,
-  readSignedInUser
+  readSignedInUser,
+  githubLoginFromPrincipal
 } from "../web/src/lib/videoRules.js";
 
 const sampleUser = { userId: "abc123", userName: "sazzad" };
@@ -62,4 +63,13 @@ describe("small input checks", () => {
     expect(readSignedInUser(headers)).toEqual(sampleUser);
     expect(readSignedInUser(new Map())).toBeNull();
   });
+});
+
+test("github login is read from the encoded principal header", () => {
+  const principal = { auth_typ: "github", claims: [{ typ: "urn:github:id", val: "339534381" }, { typ: "urn:github:login", val: "sazzad123-bit" }] };
+  const encoded = Buffer.from(JSON.stringify(principal)).toString("base64");
+  expect(githubLoginFromPrincipal(encoded)).toBe("sazzad123-bit");
+  expect(githubLoginFromPrincipal("not base64 json")).toBeNull();
+  const headers = new Map([["x-ms-client-principal-id", "339534381"], ["x-ms-client-principal", encoded]]);
+  expect(readSignedInUser(headers).userName).toBe("sazzad123-bit");
 });

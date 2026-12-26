@@ -34,9 +34,10 @@ async function loadSignedInUser() {
     const authInfo = await fetch("/.auth/me").then((response) => response.json());
     const principal = Array.isArray(authInfo) ? authInfo[0] : null;
     if (principal) {
-      signedInUser = { userName: principal.user_id };
+      const loginClaim = (principal.user_claims || []).find((claim) => claim.typ === "urn:github:login");
+      signedInUser = { userName: loginClaim ? loginClaim.val : principal.user_id };
       const signInLink = document.getElementById("signInLink");
-      signInLink.textContent = `Sign out ${principal.user_id}`;
+      signInLink.textContent = `Sign out ${signedInUser.userName}`;
       signInLink.href = "/.auth/logout?post_logout_redirect_uri=/";
     }
   } catch {
@@ -171,6 +172,10 @@ document.getElementById("commentForm").addEventListener("submit", async (event) 
     body: JSON.stringify({ text: commentInput.value, creatorId: openCommentVideo.creatorId })
   });
   commentInput.value = "";
+  // bump the counter on the clip straight away instead of reloading the feed
+  openCommentVideo.commentCount = (openCommentVideo.commentCount || 0) + 1;
+  const clipButton = document.querySelector(`.clip[data-video-id="${CSS.escape(openCommentVideo.id)}"] .commentButton`);
+  if (clipButton) clipButton.textContent = `Comments ${openCommentVideo.commentCount}`;
   openComments(openCommentVideo);
 });
 document.getElementById("commentClose").addEventListener("click", () => commentDialog.close());
