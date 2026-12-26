@@ -59,6 +59,11 @@ export function captionsToPlainText(captionText) {
     .trim();
 }
 
+// F0 speech allows one recognition at a time, extra parallel calls get refused
+export function isSpeechThrottled(error) {
+  return /parallel requests|too many requests|429/i.test(String(error?.message || error));
+}
+
 // punctuation and case are ignored so only real word differences count
 export function wordsOf(text) {
   return String(text)

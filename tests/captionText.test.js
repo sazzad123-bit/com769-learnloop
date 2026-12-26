@@ -1,4 +1,9 @@
-import { formatVttTime, buildVtt, srtToVtt, captionsToPlainText, wordErrorRate } from "../worker/src/lib/captionText.js";
+import { formatVttTime, buildVtt, srtToVtt, captionsToPlainText, wordErrorRate, isSpeechThrottled } from "../worker/src/lib/captionText.js";
+
+test("throttling from the free speech tier is spotted so the job can be retried", () => {
+  expect(isSpeechThrottled(new Error("The number of parallel requests exceeded the number of allowed concurrent transcriptions."))).toBe(true);
+  expect(isSpeechThrottled(new Error("Invalid audio format"))).toBe(false);
+});
 
 describe("vtt building", () => {
   test("timestamps use hours, minutes, seconds and milliseconds", () => {

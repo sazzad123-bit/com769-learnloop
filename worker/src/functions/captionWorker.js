@@ -9,9 +9,11 @@ import { promisify } from "node:util";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { buildVtt, captionsToPlainText, srtToVtt } from "../lib/captionText.js";
+import { buildVtt, captionsToPlainText, srtToVtt, isSpeechThrottled } from "../lib/captionText.js";
 
 const runCommand = promisify(execFile);
+// has to match maxDequeueCount in host.json
+const maxAttempts = 8;
 const videosContainer = new CosmosClient(process.env.COSMOS_CONN).database("appdb").container("videos");
 const blobService = BlobServiceClient.fromConnectionString(process.env.STORAGE_CONN);
 const videoBlobs = blobService.getContainerClient("videos");
@@ -78,6 +80,8 @@ app.storageQueue("captionWorker", {
         const audioFile = await extractAudio(videoFile, workFolder);
         vttText = buildVtt(await recogniseSpeech(audioFile));
       } catch (speechError) {
+        // throttled is not a real failure, the queue hands the job back later
+        if (isSpeechThrottled(speechError)) throw speechError;
         vttText = await nasaCaptionsIfAny(captionJob);
         if (!vttText) throw speechError;
         captionSource = "nasa-srt";
@@ -101,7 +105,12 @@ app.storageQueue("captionWorker", {
       // processing time is logged so the scaling test can read p95 from app insights
       context.log(`captioned ${captionJob.videoId} in ${Date.now() - startedAt} ms using ${captionSource}`);
     } catch (error) {
-      await videoItem.patch([{ op: "set", path: "/status", value: "failed" }]).catch(() => {});
+      // only the last attempt marks the clip failed, earlier ones are retried by the queue
+      const attempt = Number(context.triggerMetadata?.dequeueCount || 1);
+      if (attempt >= maxAttempts) {
+        await videoItem.patch([{ op: "set", path: "/status", value: "failed" }]).catch(() => {});
+      }
+      context.warn(`attempt ${attempt} for ${captionJob.videoId} failed: ${error.message}`);
       throw error;
     } finally {
       await rm(workFolder, { recursive: true, force: true });
