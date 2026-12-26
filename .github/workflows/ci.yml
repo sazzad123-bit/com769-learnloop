@@ -1,0 +1,38 @@
+# unit tests on every push and pull request, plus a nightly run
+# the nightly job also pings the live site so drift shows up early
+name: ci
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # quick syntax check on the function code, jest only covers lib/
+      - run: for f in web/src/functions/*.js worker/src/functions/*.js; do node --check "$f"; done
+
+  live-check:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: feed and search answer with json
+        run: |
+          base=https://func-learnloop-web-tq6j.azurewebsites.net
+          curl -sf -o /dev/null -w "feed %{http_code} %{time_total}s\n" "$base/api/feed"
+          curl -sf "$base/api/search?q=mars" | grep -q '"title"'
+          echo "search ok"
